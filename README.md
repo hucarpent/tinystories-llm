@@ -6,6 +6,8 @@ and the training loop are written from scratch in PyTorch, and it was trained on
 
 [Download the weights](https://huggingface.co/hucarpent/tinystories-llm)
 
+<img src="docs/demo.png" width="640" alt="The demo page: an opening sentence, a temperature slider and the story the model wrote">
+
 It reliably writes simple, grammatical English in the style of its training stories. It is much less reliable
 at keeping a plot together: see [Samples](#samples) and [Limitations](#limitations).
 
@@ -20,6 +22,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt      # Python
 
 It runs on Apple silicon, an NVIDIA GPU or a plain CPU. Keep the `Write a story starting with:` form, because
 it is the only instruction the model was trained on.
+
+The page in the screenshot runs on your own computer. It adds that instruction for you, so you only type the
+opening sentence:
+
+```sh
+.venv/bin/pip install gradio
+.venv/bin/python app.py      # then open http://127.0.0.1:7860
+```
 
 ## Results
 
@@ -167,6 +177,7 @@ python export_weights.py      # writes weights/ from the final checkpoint, witho
 | `evaluate.py` | Measures the figures under [Results](#results) |
 | `export_weights.py` | Turns a training checkpoint into safetensors |
 | `generate.py` | Writes a story from a prompt |
+| `app.py` | The local web page |
 
 ## License
 
