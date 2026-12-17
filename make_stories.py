@@ -13,6 +13,15 @@ def clean_story(text):
     text = re.sub(r' +', ' ', text)
     return text.strip()
 
+def make_pair(story):
+    """(instruction, response) built from a story, or None if it is too short to split."""
+    sentences = re.split(r'(?<=[.!?]) +', story)
+    if len(sentences) <= 2:
+        return None
+    # The response must include the starting sentence so the model
+    # learns to actually 'start' with what it was asked.
+    return f"Write a story starting with: {sentences[0]}", story
+
 def main():
     parser = argparse.ArgumentParser(description="Download TinyStories.")
     parser.add_argument("--output", type=str, default="data/stories.txt", help="Output file path")
@@ -41,13 +50,9 @@ def main():
             
             f_pre.write(story + "\n\n")
             
-            # Split first sentence as instruction
-            sentences = re.split(r'(?<=[.!?]) +', story)
-            if len(sentences) > 2:
-                # The response must include the starting sentence so the model 
-                # learns to actually 'start' with what it was asked.
-                inst = f"Write a story starting with: {sentences[0]}"
-                resp = story 
+            pair = make_pair(story)
+            if pair:
+                inst, resp = pair
                 f_ins.write(json.dumps({"instruction": inst, "response": resp}) + "\n")
             
             count += 1

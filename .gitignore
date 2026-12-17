@@ -1,4 +1,6 @@
 __pycache__
+.venv
 checkpoints/*
 data/*
+weights/
 .DS_Store

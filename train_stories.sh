@@ -29,12 +29,12 @@ python3 pretrain.py \
 echo ""
 
 # 4. Fine-tuning (The "Assistant" behavior)
-echo "📚 Step 4/4: Fine-tuning (5000 steps)..."
+echo "📚 Step 4/4: Fine-tuning (3000 steps)..."
 python3 finetune.py \
     --data data/stories_instruct.jsonl \
     --checkpoint checkpoints/ckpt_pretrain_final.pt \
     --tokenizer checkpoints/tokenizer.json \
-    --steps 5000 \
+    --steps 3000 \
     --lr 5e-5 \
     --warmup 1000
 echo ""

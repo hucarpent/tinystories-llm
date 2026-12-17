@@ -3,12 +3,29 @@ Generate text with a trained model (pretrained or instructuned).
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import torch
+from safetensors.torch import load_file
 
 from tokenizer import Tokenizer
 from model import TransformerLM
+
+
+def read_checkpoint(path: Path) -> dict:
+    """Read a training checkpoint (.pt), or a folder holding model.safetensors, config.json and tokenizer.json."""
+    if path.suffix == ".pt":
+        return torch.load(path, map_location="cpu", weights_only=True)
+    folder = path if path.is_dir() else path.parent
+    weights = load_file(path / "model.safetensors" if path.is_dir() else path)
+    # Saved once, because the output layer shares the embedding weights
+    weights["lm_head.weight"] = weights["embed.weight"]
+    return {
+        "model_state_dict": weights,
+        "config": json.loads((folder / "config.json").read_text()),
+        "tokenizer": json.loads((folder / "tokenizer.json").read_text(encoding="utf-8")),
+    }
 
 
 def load_model_and_tokenizer(
@@ -17,7 +34,7 @@ def load_model_and_tokenizer(
     quantize: bool = False,
 ) -> tuple[TransformerLM, Tokenizer]:
     ckpt_path = Path(ckpt_path)
-    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+    ckpt = read_checkpoint(ckpt_path)
     if "tokenizer" in ckpt:
         tokenizer = Tokenizer.from_dict(ckpt["tokenizer"])
     else:
@@ -51,7 +68,7 @@ def load_model_and_tokenizer(
 
 def main():
     parser = argparse.ArgumentParser(description="Generate text with trained LLM")
-    parser.add_argument("--checkpoint", type=str, default="checkpoints/ckpt_final.pt", help="Model checkpoint (pretrained or instructuned)")
+    parser.add_argument("--checkpoint", type=str, default="weights", help="Folder with model.safetensors, config.json and tokenizer.json, or a .pt training checkpoint")
     parser.add_argument("--prompt", type=str, default="The ", help="Text prompt")
     parser.add_argument("--max_tokens", type=int, default=256, help="Max new tokens to generate")
     parser.add_argument("--temperature", type=float, default=0.8, help="Sampling temperature")

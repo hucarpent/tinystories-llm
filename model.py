@@ -253,9 +253,9 @@ class TransformerLM(nn.Module):
         top_k: int | None = 40,
         eos_id: int | None = None,
     ) -> Tensor:
-        """Auto-regressive generation with KV cache. input_ids: (B, T). Returns (B, T + max_new_tokens)."""
+        """Auto-regressive generation with KV cache. input_ids: (B, T). Returns only the new tokens, (B, <= max_new_tokens)."""
         cache: list[tuple[Tensor, Tensor]] | None = None
-        response_start = input_ids.size(1)
+        new_tokens = input_ids[:, :0]
         for _ in range(max_new_tokens):
             seq_len = input_ids.size(1)
             if seq_len > self.max_seq_len:
@@ -282,4 +282,6 @@ class TransformerLM(nn.Module):
             if eos_id is not None and (next_tok == eos_id).all().item():
                 break
             input_ids = torch.cat([input_ids, next_tok], dim=1)
-        return input_ids[:, response_start:]
+            # Kept separately: input_ids loses its oldest tokens once it passes max_seq_len
+            new_tokens = torch.cat([new_tokens, next_tok], dim=1)
+        return new_tokens
